@@ -11,7 +11,7 @@ const product = localePath(locale, '/product/');
   <div class="wrap morh-footer__grid">
     <div>
       <p class="morh-footer__logo">MORH</p>
-      <p class="morh-footer__tag">{t.footer.tagline}</p>
+      <p class="morh-footer__tag">{t.footer.tagline.split('\n').map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
     </div>
     <nav aria-label={t.footer.shop}>
       <h2>{t.footer.shop}</h2>

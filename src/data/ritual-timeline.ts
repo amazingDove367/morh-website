@@ -17,5 +17,13 @@ export const LONG_TIMELINE: [number, number][] = [
   [731.2, 0.985],
   [861.2, 1],
 ];
+/** 자막 숫자 표기: 음수는 '−'(유니코드 빼기), prefix '+' 는 양수일 때만 붙임. 0 은 부호 없이 0.0% */
+export type RitualCount = { fromDay: number; from: number; value: number; decimals: number; prefix: string; suffix: string };
+export function fmtCount(c: Pick<RitualCount, 'decimals' | 'prefix' | 'suffix'>, v: number) {
+  const s = Math.abs(v).toFixed(c.decimals);
+  const zero = Number(s) === 0;
+  return `${zero ? '' : v < 0 ? '−' : c.prefix}${s}${c.suffix}`;
+}
+
 /** 고정 구간 스크롤 길이(svh). 기존(다른 언어) 장면은 520 */
 export const LONG_LEN = LONG_TIMELINE[LONG_TIMELINE.length - 1][0];

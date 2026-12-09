@@ -48,7 +48,7 @@ export const ko = {
     unitMl: 'mL',
   },
   footer: {
-    tagline: '컨실러로 한 겹 더 가리지 않아도, 내 피부가 마음에 드는 아침.',
+    tagline: '컨실러로 한 겹 더 가리지 않아도,\n내 피부가 마음에 드는 아침.',
     shop: 'Shop',
     help: 'Help',
   },
