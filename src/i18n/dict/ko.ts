@@ -31,6 +31,7 @@ export const ko = {
   },
   nav: { shop: 'SHOP', about: 'ABOUT', bag: 'BAG', bagLabel: 'BAG — 구매하기' },
   common: {
+    disclaimer: '포트폴리오용 가상 브랜드 · 후기와 시험 수치는 가상 · 실제 판매 없음',
     product: 'MORH 모르 미백크림',
     productShort: '미백크림',
     category: '미백크림',

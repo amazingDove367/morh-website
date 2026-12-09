@@ -1,5 +1,5 @@
 ---
-/* 공통 푸터: 브랜드 문장 · 쇼핑/도움 링크 (포트폴리오 안내는 결제하기 이후 화면에서만) */
+/* 공통 푸터: 브랜드 문장 · 쇼핑/도움 링크 · 맨 아래 작은 가상 브랜드 표기(2026-12 피드백) */
 import { localePath, type Locale } from '../../i18n/locales';
 import { DICTS } from '../../i18n';
 interface Props { locale: Locale }
@@ -29,7 +29,7 @@ const product = localePath(locale, '/product/');
       </ul>
     </nav>
   </div>
-  <p class="wrap morh-footer__about" lang="en">© MORH</p>
+  <p class="wrap morh-footer__about"><span lang="en">© MORH</span><span class="morh-footer__disclaimer">{t.common.disclaimer}</span></p>
 </footer>
 
 <style>
@@ -44,5 +44,7 @@ const product = localePath(locale, '/product/');
   .morh-footer a:hover { text-decoration: underline; }
   .morh-footer__privacy { font-weight: 700; }
   .morh-footer__about { margin-top: var(--s-6); padding-top: var(--s-4); border-top: var(--border); color: var(--c-ink-soft); font-size: 0.75rem; }
+  .morh-footer__about { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--s-4); }
+  .morh-footer__disclaimer { font-size: 0.6875rem; opacity: 0.85; }
   @media (max-width: 720px) { .morh-footer__grid { grid-template-columns: 1fr 1fr; } .morh-footer__grid > div:first-child { grid-column: 1 / -1; } }
 </style>

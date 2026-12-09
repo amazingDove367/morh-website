@@ -70,6 +70,7 @@ const [a, b] = sum.tags;
           <p class="rs__method">{fill(r.summaryMethod, { n: sum.count })}</p>
         </div>
       )}
+      <p class="rs__disclaimer">{t.common.disclaimer}</p>
     </>
   )}
 </section>
@@ -117,6 +118,7 @@ const [a, b] = sum.tags;
   .rs__tags li { border: 1px solid var(--c-line-strong); padding: 3px 10px; font-size: 0.75rem; }
   .rs__tags span { color: var(--c-burgundy); font-weight: 600; margin-inline-start: 2px; }
   .rs__method { font-size: 0.6875rem; color: var(--c-ink-soft); }
+  .rs__disclaimer { margin-top: 8px; font-size: 0.6875rem; color: var(--c-ink-soft); }
   .rs__empty { padding: var(--s-6) 0; text-align: center; color: var(--c-ink-soft); }
   @media (max-width: 720px) {
     /* 모바일: 가로 스와이프(스크롤 스냅 없이 기본 스크롤 그대로) */

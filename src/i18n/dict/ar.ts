@@ -28,6 +28,7 @@ export const ar: Dict = {
   },
   nav: { shop: 'SHOP', about: 'ABOUT', bag: 'BAG', bagLabel: 'BAG — اشترِ الآن' },
   common: {
+    disclaimer: 'علامة تجارية افتراضية لملف أعمال · التقييمات وأرقام الاختبار افتراضية · لا توجد مبيعات فعلية',
     product: 'كريم MORH للإشراق',
     productShort: 'كريم الإشراق',
     category: 'كريم إشراق',

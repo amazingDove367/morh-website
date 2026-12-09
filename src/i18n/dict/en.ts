@@ -27,6 +27,7 @@ export const en: Dict = {
   },
   nav: { shop: 'SHOP', about: 'ABOUT', bag: 'BAG', bagLabel: 'BAG — Buy now' },
   common: {
+    disclaimer: 'Fictional brand for a portfolio · Reviews and test figures are fictional · No real sales',
     product: 'MORH Brightening Cream',
     productShort: 'Brightening Cream',
     category: 'Brightening cream',
