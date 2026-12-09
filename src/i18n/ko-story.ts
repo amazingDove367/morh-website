@@ -10,6 +10,8 @@ const FN_DEVICE_4W = '20–45세 여성 32명, 1일 2회 4주 사용 후 기기 
 const FN_DIARY = '20–45세 여성 32명, 1일 2회 4주간 사용.\n사용 전 1주 대비, 사용 4주차에 참여자가 매일 작성한 아침 행동 일지의 평균값이며, 개인차가 있을 수 있습니다.';
 const FOOTNOTE = '20–45세 여성 32명, 4주, 1일 2회 도포 (화장대 지표는 피험자 자가 기록)';
 
+import type { RitualCount } from '../data/ritual-timeline';
+
 export const koStory = {
   /* ───────── A. 상품 페이지 · 상세 설명 탭 (2026-11 개편: 광고 → 첫 화면 → 타깃 → 고민 → 해결) ─────────
      사진: image.name 파일이 없으면 빈 박스. hint = 넣으면 좋은 사진(화면에는 표시하지 않음). ad-* 3장은 릴스의 전/후 장면을 나란히 붙임 */
@@ -154,12 +156,18 @@ export const koStory = {
     // 모래시계 DAY 구간 자막. to = 이 자막을 보여 주는 마지막 DAY (2026-11-04: 2구간)
     // count: DAY fromDay → to 동안 숫자가 from → value 로 올라감(정적 화면·JS 없음에서는 최종값). small: DAY 14 에 나타남
     captions: [
-      { to: 7, big: 'MORH로 매일 관리하고 있어요' },
-      { to: 14, big: '피부 밝기가', count: { fromDay: 7, from: 0, value: 10, decimals: 1, prefix: '', suffix: '%' }, after: '개선됐어요', small: '멜라닌 지수 −7.4% · 피부 광택도 +21.5%' },
-    ] as { to: number; big: string; after?: string; count?: { fromDay: number; from: number; value: number; decimals: number; prefix: string; suffix: string }; small?: string }[],
+      // DAY 1→14 동안 세 수치가 함께 변함(2026-12). small 은 [라벨, 숫자] 목록 — 숫자는 같은 DAY 진행도로 계산
+      {
+        to: 14, big: '피부 밝기가', count: { fromDay: 1, from: 0, value: 10, decimals: 1, prefix: '', suffix: '%' }, after: '개선됐어요',
+        small: [
+          { label: '멜라닌 지수', count: { fromDay: 1, from: 0, value: -7.4, decimals: 1, prefix: '', suffix: '%' } },
+          { label: '피부 광택도', count: { fromDay: 1, from: 0, value: 21.5, decimals: 1, prefix: '+', suffix: '%' } },
+        ],
+      },
+    ] as { to: number; big: string; after?: string; count?: RitualCount; small?: { label: string; count: RitualCount }[] }[],
     finalEn: 'care, not cover',
     // finalBig: \n 위치에서 줄바꿈
-    finalBig: '가리기 바쁘던 지난 날,\n14일 만에 찾은 화사함',
+    finalBig: '가리기 바쁘던 지난날,\n보여 주고 싶은 피부로',
     finalSmall: 'MORH, 피부 변화의 시작',
     cta: '14일간의 피부 변화 보기',
     week4: {

@@ -74,20 +74,21 @@ for (const [label, opts] of [['데스크톱', DESKTOP], ['모바일', MOBILE]]) 
   await page.waitForTimeout(300);
   ok(`[홈 ${label}] 장면 뒤 브랜드 소개·푸터로 이어짐`, (await page.isVisible('#about-title')) && (await page.locator('.morh-footer').count()) === 1);
   ok(`[홈 ${label}] 콘솔 오류 없음`, errors.length === 0, errors);
-  // 한국어 자막: DAY 01–06 / 07–13 / 14 에 맞는 자막 하나만, 고정 문장·점은 모래시계를 가리지 않음, 마지막 화면과 겹치지 않음
+  // 한국어 자막: DAY 01–14 자막 하나, 세 수치가 함께 변함, 날짜·자막은 모래시계를 가리지 않음, 마지막 화면과 겹치지 않음
   const capAt = async (p) => { const st = await scrollToP(page, p); await page.waitForTimeout(300); return page.evaluate((st) => {
     const b = (q) => document.querySelector(q).getBoundingClientRect();
     const stageTop = b('[data-stage]').top;
     return { day: st.day, on: [...document.querySelectorAll('[data-cap].is-on')].map((c) => c.dataset.cap), caps: Number(getComputedStyle(document.querySelector('[data-caps]')).opacity),
-      dots: document.querySelectorAll('[data-dots] li.is-on').length, fin: Number(getComputedStyle(document.querySelector('[data-final]')).opacity),
-      fixedB: b('[data-counter]').bottom - stageTop, num: document.querySelector('[data-count]').textContent, small: document.querySelector('[data-cap-small]').classList.contains('is-on'), capsT: b('[data-caps]').top - stageTop, capsB: b('[data-caps]').bottom - stageTop, capsR: b('[data-caps]').right, dotsT: b('[data-dots]').top - stageTop,
+      dots: document.querySelectorAll('[data-dots]').length, fin: Number(getComputedStyle(document.querySelector('[data-final]')).opacity),
+      fixedB: b('[data-counter]').bottom - stageTop, nums: [...document.querySelectorAll('[data-count]')].map((e) => e.textContent), num: document.querySelector('[data-count]').textContent, small: document.querySelector('[data-cap-small]').classList.contains('is-on'), capsT: b('[data-caps]').top - stageTop, capsB: b('[data-caps]').bottom - stageTop, capsR: b('[data-caps]').right,
       gTop: st.glass.top, gBottom: st.glass.bottom, gLeft: st.glass.left, H: st.H, mobile: st.W < 720 };
   }, st); };
   const c1 = await capAt(0.62), c2 = await capAt(0.8), c3 = await capAt(0.86), cf = await capAt(0.99);
-  ok(`[홈 ${label}] 자막: DAY 01–07 → 매일 관리 · 08–14 → 피부 밝기 숫자 0.0→10.0% 개선됐어요, DAY 14 에 멜라닌·광택도, 점 개수 = DAY`, c1.on.join() === '7' && c2.on.join() === '14' && c3.on.join() === '14' && c1.caps === 1 && c2.dots === c2.day && c3.dots === 14 && parseFloat(c2.num) > 0 && parseFloat(c2.num) < 10 && !c2.small && c3.num === '10.0%' && c3.small, { c1, c2, c3 });
-  ok(`[홈 ${label}] 날짜·자막·점이 모래시계를 가리지 않음`, [c1, c2, c3].every((c) => c.mobile ? c.fixedB <= c.gTop && c.dotsT >= c.gBottom && c.capsT >= c.dotsT + 7 && c.capsB <= c.H : c.capsR <= c.gLeft + 4 && c.dotsT >= c.gBottom), c2);
+  const mid = (n, lo, hi) => { const v = parseFloat(n.replace('−', '-')); return v > lo && v < hi; };
+  ok(`[홈 ${label}] 자막: DAY 01–14 피부 밝기 0.0→10.0% · 멜라닌 0.0→−7.4% · 광택도 0.0→+21.5% 함께 변함, 점 14개 없음`, [c1, c2, c3].every((c) => c.on.join() === '14' && c.small && c.dots === 0) && c1.caps === 1 && mid(c1.nums[0], 0, 10) && mid(c2.nums[1], -7.4, 0) && mid(c2.nums[2], 0, 21.5) && c3.nums.join() === '10.0%,−7.4%,+21.5%', { c1: c1.nums, c2: c2.nums, c3: c3.nums });
+  ok(`[홈 ${label}] 날짜·자막이 모래시계를 가리지 않음`, [c1, c2, c3].every((c) => c.mobile ? c.fixedB <= c.gTop && c.capsT >= c.gBottom && c.capsB <= c.H : c.capsR <= c.gLeft + 4), c2);
   ok(`[홈 ${label}] 마지막 화면은 DAY 14 자막이 사라진 뒤 표시(겹치지 않음)`, c3.fin === 0 && cf.caps === 0 && cf.fin > 0.99, { c3: c3.fin, cfCaps: cf.caps });
-  ok(`[홈 ${label}] 마지막 문구: care, not cover · 가리기 바쁘던 지난 날, / 14일 만에 찾은 화사함 · MORH, 피부 변화의 시작`, (await page.evaluate(() => document.querySelector('.ritual__final').innerText)).replace(/\s+/g, ' ').includes('care, not cover 가리기 바쁘던 지난 날, 14일 만에 찾은 화사함 MORH, 피부 변화의 시작 14일간의 피부 변화 보기'));
+  ok(`[홈 ${label}] 마지막 문구: care, not cover · 가리기 바쁘던 지난날, / 보여 주고 싶은 피부로 · MORH, 피부 변화의 시작`, (await page.evaluate(() => document.querySelector('.ritual__final').innerText)).replace(/\s+/g, ' ').includes('care, not cover 가리기 바쁘던 지난날, 보여 주고 싶은 피부로 MORH, 피부 변화의 시작 14일간의 피부 변화 보기'));
   if (label === '데스크톱') {
     await scrollToP(page, 0.99);
     const attrs = await cta.evaluate((a) => [a.dataset.ga, a.dataset.gaCtaLocation]);
@@ -113,7 +114,7 @@ for (const [label, opts] of [['데스크톱', DESKTOP], ['모바일', MOBILE]]) 
     fin: document.querySelector('.ritual__final').innerText.replace(/\s+/g, ' '),
   }));
   ok('[홈] 움직임 줄이기: 정적 장면(캔버스 없음, DAY 14 모래시계 사진, 카피·버튼, 고정 구간 없음)', st.cls.includes('reduce-motion') && st.canvas === 'none' && st.glass > 100 && st.cta && st.h < 3000, st);
-  ok('[홈] 움직임 줄이기: 구간 자막 2개(최종 숫자 10.0% 개선·멜라닌·광택도) + 마지막 문구를 정적 목록으로', st.list.length === 2 && st.list.every((l) => l[1] === '1' && l[2]) && st.list[0][0] === 'MORH로 매일 관리하고 있어요' && st.list[1][0].includes('피부 밝기가 10.0% 개선됐어요') && st.list[1][0].includes('멜라닌 지수 −7.4% · 피부 광택도 +21.5%') && st.fin.includes('가리기 바쁘던 지난 날, 14일 만에 찾은 화사함'), st.list);
+  ok('[홈] 움직임 줄이기: 자막 1개(최종 숫자 10.0% 개선·멜라닌·광택도) + 마지막 문구를 정적 목록으로', st.list.length === 1 && st.list.every((l) => l[1] === '1' && l[2]) && st.list[0][0].includes('피부 밝기가 10.0% 개선됐어요') && st.list[0][0].includes('멜라닌 지수 −7.4% · 피부 광택도 +21.5%') && st.fin.includes('가리기 바쁘던 지난날, 보여 주고 싶은 피부로'), st.list);
   await ctx.close();
   const { ctx: c2, page: p2 } = await open('/', DESKTOP);
   for (const vp of [{ width: 1024, height: 700 }, { width: 1920, height: 1080 }, { width: 844, height: 390 }, { width: 390, height: 844 }]) {
@@ -467,18 +468,19 @@ for (const path of ['/', '/product/']) {
   await ctx.close();
 }
 
-// 결제 전 화면(홈·상세·개인정보·주문) 본문에 포트폴리오·체험 문구 없음
+// 결제 전 화면(홈·상세·개인정보·주문) 본문에 포트폴리오·체험 문구 없음 — 단, 작은 가상 브랜드 표기(2026-12, 각주·후기 아래)는 허용
 for (const path of ['/', '/product/', '/privacy/', '/checkout/']) {
   const { ctx, page } = await open(path);
-  const txt = await page.evaluate(() => document.querySelector('main').innerText);
+  const txt = await page.evaluate(() => document.querySelector('main').innerText.replaceAll('포트폴리오용 가상 브랜드 · 후기와 시험 수치는 가상 · 실제 판매 없음', ''));
   ok(`[문구] ${path} 본문에 포트폴리오·체험·데모 문구 없음`, !/포트폴리오|체험|데모/.test(txt), (txt.match(/.{0,20}(포트폴리오|체험|데모).{0,20}/) || [''])[0]);
   await ctx.close();
 }
-// 푸터 포트폴리오 안내 문장 삭제(2026-11) — 결제하기 이후 화면에서만 공개
+// 푸터: 맨 아래 작은 가상 브랜드 표기(2026-12, 11px) · 한국어 태그라인은 '않아도,' 다음 줄바꿈
 for (const path of ['/', '/product/', '/checkout/', '/privacy/', '/en/']) {
   const { ctx, page } = await open(path);
-  const foot = await page.evaluate(() => document.querySelector('.morh-footer').innerText);
-  ok(`[푸터] ${path} 포트폴리오 안내 문장 없음`, !/포트폴리오|실제 판매/.test(foot), foot.slice(-80));
+  const f = await page.evaluate(() => ({ text: document.querySelector('.morh-footer__disclaimer')?.textContent, fs: getComputedStyle(document.querySelector('.morh-footer__disclaimer')).fontSize, tag: document.querySelector('.morh-footer__tag').innerText }));
+  const ko = path !== '/en/';
+  ok(`[푸터] ${path} 가상 브랜드 표기(작게) · 태그라인`, f.fs === '11px' && (ko ? f.text === '포트폴리오용 가상 브랜드 · 후기와 시험 수치는 가상 · 실제 판매 없음' && f.tag === '컨실러로 한 겹 더 가리지 않아도,\n내 피부가 마음에 드는 아침.' : f.text.startsWith('Fictional brand')), f);
   await ctx.close();
 }
 
