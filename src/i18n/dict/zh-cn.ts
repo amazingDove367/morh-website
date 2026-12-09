@@ -28,6 +28,7 @@ export const zhCN: Dict = {
   },
   nav: { shop: 'SHOP', about: 'ABOUT', bag: 'BAG', bagLabel: 'BAG — 立即购买' },
   common: {
+    disclaimer: '作品集用虚构品牌 · 评价与测试数据均为虚构 · 无实际销售',
     product: 'MORH 亮采面霜',
     productShort: '亮采面霜',
     category: '亮采面霜',
