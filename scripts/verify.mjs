@@ -480,7 +480,7 @@ for (const path of ['/', '/product/', '/checkout/', '/privacy/', '/en/']) {
   const { ctx, page } = await open(path);
   const f = await page.evaluate(() => ({ text: document.querySelector('.morh-footer__disclaimer')?.textContent, fs: getComputedStyle(document.querySelector('.morh-footer__disclaimer')).fontSize, tag: document.querySelector('.morh-footer__tag').innerText }));
   const ko = path !== '/en/';
-  ok(`[푸터] ${path} 가상 브랜드 표기(작게) · 태그라인`, f.fs === '11px' && (ko ? f.text === '포트폴리오용 가상 브랜드 · 후기와 시험 수치는 가상 · 실제 판매 없음' && f.tag === '컨실러로 한 겹 더 가리지 않아도,\n내 피부가 마음에 드는 아침.' : f.text.startsWith('Fictional brand')), f);
+  ok(`[푸터] ${path} 가상 브랜드 표기(작게) · 태그라인`, f.fs === '11px' && (ko ? f.text === '포트폴리오용 가상 브랜드 · 후기와 시험 수치는 가상 · 실제 판매 없음' && f.tag === '한 겹 더 가리지 않아도,\n내 피부가 마음에 드는 아침.' : f.text.startsWith('Fictional brand')), f);
   await ctx.close();
 }
 

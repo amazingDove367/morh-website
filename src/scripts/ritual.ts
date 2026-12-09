@@ -40,6 +40,14 @@ const HG_H = HG.content[3] - HG.content[1];
 const HG_W = HG.content[2] - HG.content[0];
 const [BCX, BCY] = JAR.bodyCenter;
 const LID_R = 332 / 1016, BODY_R = 508 / 1016, OVER = 4 / 1016;
+/*
+  닫힌 사진 → 열린 사진 이음새(2026-12): 두 사진은 촬영 각도가 달라 몸체 중심을 맞춰도 로고·뚜껑이 어긋나 겹쳐 보였음.
+  전환 순간에는 열린 사진의 로고(MORH)를 닫힌 사진 로고의 위치·각도·크기에 맞추고, 붓기 전(p 0.2)까지 원래 자리로 풀어 줌.
+  값은 두 사진의 로고 글자 픽셀·뚜껑 모양에서 잰 것(사진 좌표)
+*/
+const LOGO_OPEN = { x: 744.3, y: 674.9, deg: -28.9, len: 304.8 };   // 열린 몸체 사진(jar 좌표)
+const LOGO_CLOSED = { u: 0.4986, v: 0.411, len: 0.555 };            // 닫힌 몸체 사진(폭·높이 비율), 기울기 0
+const LID_OPEN = { deg: -28, len: 550.9 };                          // 열린 뚜껑 사진 기울기·긴 축 길이(닫힌 뚜껑은 0°, 폭 = J)
 
 /** DAY: 01·07·14 에서 잠시 머물고 중간 숫자는 빠르게 → 크림 이동량도 같은 값 사용 */
 function dayAt(t: number) {
@@ -279,7 +287,9 @@ export function initRitual() {
     const lift = easeOut(seg(p, 0.04, 0.11));
     const tilt = ease(seg(p, 0.06, 0.19));
     const move = ease(seg(p, 0.06, 0.2));
-    const swap = smooth(seg(p, 0.1, 0.14));     // 닫힌 사진 → 열린 사진
+    const swap = smooth(seg(p, 0.11, 0.126));     // 닫힌 사진 → 열린 사진
+    const openIn = smooth(seg(p, 0.102, 0.114)); // 열린 사진은 닫힌 사진 아래에서 먼저 나타남 → 겹치는 동안 비쳐 보이지 않음
+    const align = 1 - smooth(seg(p, 0.13, 0.2)); // 1 = 열린 사진 로고를 닫힌 사진 로고에 맞춤, 0 = 원래 자리
     const enter = easeOut(seg(p, 0.1, 0.22));
     const zoom = ease(seg(p, 0.38, 0.55));
     const exit = easeIn(seg(p, 0.39, 0.5));
@@ -417,21 +427,32 @@ export function initRitual() {
       ctx.drawImage(S('ring').src, r.x, r.y, r.w, r.h);
     }
 
-    // 열린 용기 몸체·뚜껑(같은 사진 속 위치 관계 유지). 전환 초기에는 닫힌 사진의 기울기에 맞춰 덜 기울어진 상태에서 시작
-    if (cf > 0) {
-      ctx.globalAlpha = cf;
+    // 열린 용기 몸체·뚜껑(같은 사진 속 위치 관계 유지). 전환 순간에는 닫힌 사진의 로고·뚜껑 자세에 맞춘 상태에서 시작
+    const oa = openReady ? openIn : 0;
+    if (oa > 0) {
+      ctx.globalAlpha = oa;
       const rel = rad(ang - JAR.angle); // 사진 자체 기울기(-22°) 대비 추가 회전
       const b = jl('jar-body');
+      // 로고 점을 기준으로: 원래 자리(Pn·rel·k) ↔ 닫힌 로고 자리(Pc·로고 수평·닫힌 로고 길이)
+      const ox = (LOGO_OPEN.x - BCX) * k, oy = (LOGO_OPEN.y - BCY) * k;
+      const Pn = { x: bx + ox * Math.cos(rel) - oy * Math.sin(rel), y: by + ox * Math.sin(rel) + oy * Math.cos(rel) };
+      const a0 = rad(ang);
+      const cx0 = (LOGO_CLOSED.u - 0.5) * J * cs, cy0 = (LOGO_CLOSED.v - 0.5) * bodyH * cs;
+      const Pc = { x: bx + cx0 * Math.cos(a0) - cy0 * Math.sin(a0), y: by + cx0 * Math.sin(a0) + cy0 * Math.cos(a0) };
+      const rA = rad(ang - LOGO_OPEN.deg), kA = (LOGO_CLOSED.len * J * cs) / LOGO_OPEN.len;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.translate(bx, by); ctx.rotate(rel); ctx.scale(k, k); ctx.translate(-BCX, -BCY);
+      ctx.translate(lerp(Pn.x, Pc.x, align), lerp(Pn.y, Pc.y, align)); ctx.rotate(lerp(rel, rA, align)); ctx.scale(lerp(k, kA, align), lerp(k, kA, align));
+      ctx.translate(-LOGO_OPEN.x, -LOGO_OPEN.y);
       ctx.drawImage(S('body').src, b.x, b.y, b.w, b.h);
       // 뚜껑: 닫힌 뚜껑 위치에서 사진 속 위치로 이동
       const lidNative = { x: bx + (JAR.lidCenter[0] - BCX) * k, y: by + (JAR.lidCenter[1] - BCY) * k };
-      const lt = smooth(seg(p, 0.09, 0.2));
+      const lt = smooth(seg(p, 0.12, 0.2)); // 전환(0.1–0.126) 동안은 닫힌 뚜껑 자세를 거의 그대로 유지
       const lx = lerp(lc.x, lidNative.x, lt), ly = lerp(lc.y, lidNative.y, lt);
       const li = jl('jar-lid');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.translate(lx, ly + exitY * 0.08); ctx.rotate(lerp(rad(18), 0, lt)); ctx.scale(k, k); ctx.translate(-JAR.lidCenter[0], -JAR.lidCenter[1]);
+      // 시작 자세 = 닫힌 뚜껑과 같은 기울기(lAng)·같은 폭 → 사진 속 자세로 풀림
+      const ls = k * lerp((J * cs) / (LID_OPEN.len * k), 1, lt);
+      ctx.translate(lx, ly + exitY * 0.08); ctx.rotate(lerp(rad(lAng - LID_OPEN.deg), 0, lt)); ctx.scale(ls, ls); ctx.translate(-JAR.lidCenter[0], -JAR.lidCenter[1]);
       ctx.drawImage(S('lid').src, li.x, li.y, li.w, li.h);
       ctx.globalAlpha = 1;
     }
