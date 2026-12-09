@@ -27,6 +27,7 @@ export const ja: Dict = {
   },
   nav: { shop: 'SHOP', about: 'ABOUT', bag: 'BAG', bagLabel: 'BAG — 購入する' },
   common: {
+    disclaimer: 'ポートフォリオ用の架空ブランド · レビューと試験数値は架空 · 実際の販売はありません',
     product: 'MORH ブライトニングクリーム',
     productShort: 'ブライトニングクリーム',
     category: 'ブライトニングクリーム',
